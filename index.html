@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B20 · ZFS Kontrol Merkezi</title>
+<meta name="description" content="TrueNAS: ZFS ile Depolama Sunucusu — ölçümler, simülatör, üretim sunucusu ve canlı izleme">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='4' y='6' width='32' height='8' rx='3' fill='%230065b3'/%3E%3Crect x='4' y='16' width='32' height='8' rx='3' fill='%23338ac9'/%3E%3Crect x='4' y='26' width='32' height='8' rx='3' fill='%2375b3dd'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/tema.css?v=16">
+<link rel="stylesheet" href="css/arayuz.css?v=16">
+<script>
+// Temayı ilk çizimden önce uygula (sayfa açılırken renk sıçramasın)
+try { document.documentElement.dataset.tema = new URLSearchParams(location.search).get("tema") || localStorage.getItem("b20-tema3") || "koyu"; } catch (h) { document.documentElement.dataset.tema = "koyu"; }
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-genel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol><symbol id="i-deney" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/></symbol><symbol id="i-danisman" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol><symbol id="i-raid" viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></symbol><symbol id="i-cow" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M11 7.5 7 15.5M13 7.5l4 8"/></symbol><symbol id="i-kalkan" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-onbellek" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol><symbol id="i-sunucu" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></symbol><symbol id="i-nabiz" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol><symbol id="i-kitap" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a1.5 1.5 0 0 0 1.5 1.5H19V18"/></symbol><symbol id="i-belge" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-gunes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-ay" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol><symbol id="i-oynat" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol><symbol id="i-duraklat" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-geri" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-ileri" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-kapat" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-uyari" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/></symbol><symbol id="i-tamam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-yenile" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></symbol><symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol><symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-kopya" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol><symbol id="i-sok" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></symbol></svg>
+<a class="atla" href="#sayfa" id="atla">İçeriğe geç</a>
+<header class="ustbar"><div class="ic">
+  <button class="simge" id="menu-ac" aria-label="Menüyü aç" aria-expanded="false" aria-controls="kenar"><svg class="ik" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <a class="logo" href="#genel">
+    <svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><rect x="4" y="6" width="32" height="8" rx="2"/><rect x="4" y="16" width="32" height="8" rx="2" opacity=".72"/><rect x="4" y="26" width="32" height="8" rx="2" opacity=".45"/></svg>
+    <span><b>ZFS Kontrol Merkezi</b><span>B20 · TrueNAS projesi</span></span>
+  </a>
+  <nav class="kenar" id="kenar" aria-label="Ana menü"></nav>
+  <div class="araclar">
+    <button id="arama-ac" class="simge" aria-label="Ara" title="Ara (Ctrl K)"><svg class="ik" aria-hidden="true"><use href="#i-ara"/></svg><kbd>Ctrl K</kbd></button>
+    <button class="simge" id="tema-dugme" aria-label="Temayı değiştir"><svg class="ik" aria-hidden="true"><use href="#i-gunes"/></svg></button>
+    <button id="tur-baslat" aria-label="Rehberli tur"><svg class="ik" aria-hidden="true"><use href="#i-oynat"/></svg><span class="yalniz-genis">Rehberli tur</span></button>
+  </div>
+</div></header>
+<div class="menu-perde" id="menu-perde"></div>
+
+<main id="sayfa" tabindex="-1">
+<nav class="alt-sekmeler" id="alt-sekmeler" aria-label="Bölüm sayfaları"></nav>
+<div id="veri-yok" style="margin:0 0 24px;padding:22px 26px;border:1px solid #d9a441;border-radius:10px;background:#2e2413;color:#fde9c0;font:15px/1.6 'Segoe UI',system-ui,sans-serif">
+  <b style="font-size:18px;color:#fbbf24">Kontrol Merkezi yüklenemedi</b><br>
+  <span class="vy-durum">Arayüz dosyaları (js/, css/, veri/) bulunamadı.</span><br>
+  Zip dosyasının <b>içinden doğrudan</b> açtıysanız tarayıcı yalnızca bu sayfayı görür. Lütfen önce zip'i bir klasöre çıkarın
+  (dosyaya sağ tıklayın → <b>Tümünü ayıkla</b>), ardından <code>proje\arayuz\index.html</code> dosyasını açın.
+</div>
+<section id="s-genel" class="sekme"></section>
+<section id="s-deneyler" class="sekme"></section>
+<section id="s-danisman" class="sekme"></section>
+
+<section id="s-raidz" class="sekme">
+  <div class="baslik-blok">
+    <div><h1>Diskler bozulunca veri nasıl kurtulur?</h1><p>ZFS her kaydı, kurtarma bilgisiyle (parite) birlikte disklere dağıtır. RAID-Z2'de herhangi iki disk bozulsa bile eksik parçalar kalanlardan hesaplanır.</p></div>
+    <div class="etiket-sira"><span class="kucuk">Gerçek ölçümü:</span><a class="etiket" href="#deneyler/E01">E01</a><a class="etiket" href="#deneyler/E08">E08</a></div>
+  </div>
+  <div class="rehber" data-sim="raidz" aria-live="polite"></div>
+  <div class="izgara-2">
+    <div class="kart">
+      <div class="arac-cubugu">
+        <label>Düzen
+          <select id="rz-tur">
+            <option value="stripe">Stripe (RAID-0)</option>
+            <option value="mirror">Mirror (ayna)</option>
+            <option value="raidz1">RAID-Z1</option>
+            <option value="raidz2" selected>RAID-Z2</option>
+            <option value="raidz3">RAID-Z3</option>
+          </select></label>
+        <label>Disk <input id="rz-n" type="range" min="2" max="10" value="6"><b id="rz-n-d">6</b></label>
+        <label>Kayıt boyutu
+          <select id="rz-rs">
+            <option value="1">4K</option>
+            <option value="4">16K</option>
+            <option value="8">32K</option>
+            <option value="32">128K</option>
+            <option value="rnd" selected>karışık</option>
+          </select></label>
+        <span class="ayir"></span>
+        <button id="rz-yaz" class="birincil"><svg class="ik" aria-hidden="true"><use href="#i-arti"/></svg>Kayıt yaz</button>
+        <button id="rz-yaz10">10 kayıt yaz</button>
+        <button id="rz-sifirla" class="sade"><svg class="ik" aria-hidden="true"><use href="#i-yenile"/></svg>Sıfırla</button>
+      </div>
+      <div id="rz-diskler" class="diskler"></div>
+      <div class="lejant">
+        <span><i class="kutu D"></i>Veri (aynı renk = aynı kayıt)</span><span><i class="kutu P"></i>Parite</span>
+        <span><i class="kutu X"></i>Doldurma</span><span><i class="kutu R"></i>Yeniden yazılan</span>
+      </div>
+      <p class="not">Bir diske tıklayınca disk bozulur; bozuk diske tıklayınca yenisiyle değişir.</p>
+    </div>
+    <div class="kart">
+      <div class="rozet-satir"><span>Havuz durumu</span><span id="rz-durum" class="durum ONLINE">ONLINE</span></div>
+      <table class="istatistik" id="rz-ist"></table>
+      <div id="rz-uyari" class="uyari"></div>
+      <h3 class="ara">Olay günlüğü</h3>
+      <div id="rz-gunluk" class="gunluk"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s-cow" class="sekme">
+  <div class="baslik-blok">
+    <div><h1>Üzerine yazmayan dosya sistemi</h1><p>ZFS dolu bir bloğun üzerine yazmaz: değişen veriyi boş yere yazar, sonra kök işaretçisini tek hamlede yeni ağaca çevirir. Snapshot da eski kökü saklamaktan ibarettir; bu yüzden anında alınır.</p></div>
+    <div class="etiket-sira"><span class="kucuk">Gerçek ölçümü:</span><a class="etiket" href="#deneyler/H2">H2</a><a class="etiket" href="#deneyler/E06">E06</a><a class="etiket" href="#deneyler/E11">E11</a></div>
+  </div>
+  <div class="rehber" data-sim="cow" aria-live="polite"></div>
+  <div class="izgara-2">
+    <div class="kart">
+      <div class="arac-cubugu">
+        <button id="cow-yaz" class="birincil">Rastgele bir bloğu değiştir</button>
+        <button id="cow-snap">Snapshot al</button>
+        <span class="ayir"></span>
+        <label>Dönülecek snapshot <select id="cow-snap-liste"></select></label>
+        <button id="cow-geri">Geri dön (rollback)</button>
+        <button id="cow-sifirla" class="sade"><svg class="ik" aria-hidden="true"><use href="#i-yenile"/></svg>Sıfırla</button>
+      </div>
+      <div class="agac-kap" tabindex="0" role="group" aria-label="Blok ağacı"><svg id="cow-agac" viewBox="0 0 820 340" class="agac" role="img" aria-label="Blok ağacı: uberblock, kök, dolaylı bloklar ve veri blokları"></svg></div>
+      <h3 class="ara">Diskteki blok yuvaları</h3>
+      <div id="cow-disk" class="cow-disk"></div>
+      <div class="lejant">
+        <span><i class="kutu canli"></i>Güncel veri</span><span><i class="kutu ortak"></i>Güncel ve snapshot'ta ortak</span>
+        <span><i class="kutu snap"></i>Yalnız snapshot tutuyor</span><span><i class="kutu bos"></i>Boş</span><span><i class="kutu yeni"></i>Son işlemde yazılan</span>
+      </div>
+    </div>
+    <div class="kart">
+      <table class="istatistik" id="cow-ist"></table>
+      <h3 class="ara">Olay günlüğü</h3>
+      <div id="cow-gunluk" class="gunluk"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s-onarim" class="sekme">
+  <div class="baslik-blok">
+    <div><h1>Disk yanlış veri verirse kim fark eder?</h1><p>Diskler bazen hata bildirmeden bozuk veri döndürür. Klasik RAID-1 iki kopyadan hangisinin doğru olduğunu bilemez. ZFS her bloğun sağlama toplamını üst blokta sakladığı için bozuk kopyayı tanır ve sağlamından onarır.</p></div>
+    <div class="etiket-sira"><span class="kucuk">Gerçek ölçümü:</span><a class="etiket" href="#deneyler/E07">E07</a></div>
+  </div>
+  <div class="rehber" data-sim="onarim" aria-live="polite"></div>
+  <div class="izgara-2">
+    <div class="kart">
+      <div class="arac-cubugu">
+        <label>Sistem
+          <select id="on-mod">
+            <option value="zfs">ZFS, iki disk (mirror)</option>
+            <option value="md">Klasik RAID-1 + ext4</option>
+            <option value="tek">ZFS, tek disk</option>
+          </select></label>
+        <label><input type="checkbox" id="on-goster"> Gizli bozulmaları göster</label>
+        <span class="ayir"></span>
+        <button id="on-boz" class="tehlike">1 blok boz</button>
+        <button id="on-boz5" class="tehlike">5 blok boz</button>
+        <button id="on-oku" class="birincil">Dosyayı oku</button>
+        <button id="on-scrub">Scrub (tümünü denetle)</button>
+      </div>
+      <div id="on-diskler" class="on-diskler"></div>
+      <h3 class="ara">Uygulamanın gördüğü metin</h3>
+      <div id="on-cikti" class="on-cikti"></div>
+    </div>
+    <div class="kart">
+      <table class="istatistik" id="on-ist"></table>
+      <h3 class="ara">Olay günlüğü</h3>
+      <div id="on-gunluk" class="gunluk"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s-arc" class="sekme">
+  <div class="baslik-blok">
+    <div><h1>Önbellekten neyi atmalı?</h1><p>LRU en uzun süredir kullanılmayanı atar; tek seferlik büyük bir okuma bütün önbelleği süpürür. ZFS'nin ARC algoritması son kullanılanları (<span class="t1">T1</span>) ve sık kullanılanları (<span class="t2">T2</span>) ayrı tutup dengeyi kendisi ayarlar.</p></div>
+    <div class="etiket-sira"><span class="kucuk">Gerçek ölçümü:</span><a class="etiket" href="#deneyler/H1">H1</a><a class="etiket" href="#deneyler/E04">E04</a></div>
+  </div>
+  <div class="rehber" data-sim="arc" aria-live="polite"></div>
+  <div class="kart">
+    <div class="arac-cubugu">
+      <label>İş yükü
+        <select id="arc-yuk">
+          <option value="tarama">Sık kullanılan sayfalar + tek seferlik tarama</option>
+          <option value="zipf">Popülerliğe göre (Zipf)</option>
+          <option value="faz">Çalışma kümesi kayıyor</option>
+        </select></label>
+      <label>Hız <input id="arc-hiz" type="range" min="1" max="60" value="12"></label>
+      <button id="arc-basla" class="birincil">Başlat</button>
+      <button id="arc-sifirla" class="sade"><svg class="ik" aria-hidden="true"><use href="#i-yenile"/></svg>Sıfırla</button>
+      <span class="kucuk" id="arc-istek"></span>
+    </div>
+    <div class="arc-izgara">
+      <div>
+        <h3>LRU <span class="oran" id="arc-lru-oran">—</span></h3>
+        <canvas id="arc-lru" width="420" height="250" role="img" aria-label="LRU önbelleğinin içeriği"></canvas>
+      </div>
+      <div>
+        <h3>ARC <span class="oran" id="arc-arc-oran">—</span></h3>
+        <canvas id="arc-arc" width="420" height="250" role="img" aria-label="ARC önbelleğinin içeriği"></canvas>
+        <div class="p-cubuk"><div id="arc-p"></div><span id="arc-p-y"></span></div>
+        <div class="kucuk" id="arc-listeler" style="margin-top:6px"></div>
+      </div>
+      <div>
+        <h3>İsabet oranı (son 400 istek)</h3>
+        <canvas id="arc-grafik" width="420" height="250" role="img" aria-label="LRU ve ARC isabet oranlarının zamanla değişimi"></canvas>
+        <div class="lejant"><span><i class="kutu" style="background:var(--s-bakir)"></i>LRU</span><span><i class="kutu" style="background:var(--s-mavi)"></i>ARC</span></div>
+      </div>
+    </div>
+    <p class="not">Her kutu önbellekteki bir sayfadır. Gri "tarama" kutuları bir kez okunup bir daha hiç kullanılmayacak sayfalardır; ne kadar çoksa önbellek o kadar boşa harcanıyor demektir.</p>
+  </div>
+</section>
+
+<section id="s-uretim" class="sekme"></section>
+<section id="s-canli" class="sekme"></section>
+<section id="s-kavramlar" class="sekme"></section>
+<section id="s-belgeler" class="sekme"></section>
+</main>
+<footer class="ayak"><div id="kenar-ayak"></div></footer>
+
+<div class="palet-arka" id="palet-arka">
+  <div class="palet" role="dialog" aria-modal="true" aria-label="Arama">
+    <input id="palet-girdi" type="text" placeholder="Deney, sayfa ya da kavram ara (ör. ext4, E05, snapshot)" aria-label="Arama metni" autocomplete="off">
+    <div class="sonuc" id="palet-sonuc"></div>
+  </div>
+</div>
+<div class="bildirimler" id="bildirimler" role="status" aria-live="polite"></div>
+<div class="tur" id="tur" role="region" aria-label="Rehberli tur"></div>
+
+<script src="veri/veri.js?v=16"></script>
+<script src="js/ortak.js?v=16"></script>
+<script src="js/grafik.js?v=16"></script>
+<script src="js/kasa.js?v=16"></script>
+<script src="js/mini.js?v=16"></script>
+<script src="js/raidz.js?v=16"></script>
+<script src="js/cow.js?v=16"></script>
+<script src="js/onarim.js?v=16"></script>
+<script src="js/arc.js?v=16"></script>
+<script src="js/rehber.js?v=16"></script>
+<script src="js/genel.js?v=16"></script>
+<script src="js/deneyler.js?v=16"></script>
+<script src="js/danisman.js?v=16"></script>
+<script src="js/uretim.js?v=16"></script>
+<script src="js/canli.js?v=16"></script>
+<script src="js/kavramlar.js?v=16"></script>
+<script src="js/tur.js?v=16"></script>
+<script src="js/uygulama.js?v=16"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+/* B20 Kontrol Merkezi — tasarım değişkenleri. Bütün renkler buradan gelir.
+   Fikir: bütün sayfa sunucu kasasıyla aynı malzemeden. Kart = disk tepsisi, grafik alanı (kuyu) = boş yuva, vurgu = LED mavisi.
+   Veri: mavi = ana değer / okuma, bakır = karşılaştırılan / yazma, turkuaz = üçüncü seri, gri = taban.
+   Yeşil, sarı, kırmızı = yalnızca sonuç (doğru, okunamadı, kayıp). Palet renk körlüğü için ölçüldü: docs/ARAYUZ_PLANI.md */
+:root{
+  --f:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-bas:"Bahnschrift","DIN Alternate","Segoe UI Variable Display","Segoe UI",sans-serif;   /* sunucu etiketlerindeki DIN yazısı */
+  --f-mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --k1:5px; --k2:8px; --k3:12px;            /* köşe yarıçapları */
+  /* kasa: iki temada da aynı grafit */
+  --kasa-zemin:#1c1e20; --kasa-zemin2:#25282b; --kasa-metal:#3a3e42; --kasa-metal2:#2c2f32; --kasa-kenar:#4c5156; --kasa-bosluk:#0c0d0e;
+  --kasa-yazi:#f3f4f4; --kasa-yazi2:#bfc4c8; --kasa-soluk:#989ea4; --kasa-mavi:#66bdf7;
+  --led-iyi:#52e08a; --led-uyar:#ffc04a; --led-kotu:#ff6b61; --led-mavi:#4cb4ff;
+  color-scheme:dark;
+  --zemin:#1c1e20; --yuzey:#26292c; --yuzey2:#303438; --yuzey3:#3d4246; --kuyu:#151719;
+  --cizgi:#373b40; --cizgi2:#555b61; --kart-isik:inset 0 1px 0 rgba(255,255,255,.07);
+  --yazi:#eef1f3; --yazi2:#c3c9ce; --soluk:#9aa2a9;
+  --mavi:#6cc0f8; --mavi-dolgu:#4cb4ff; --mavi-dolgu-ust:#7cc9ff; --mavi-zemin:#1d3447; --mavi-cizgi:#34607f; --dolgu-yazi:#06192a;
+  --iyi:#52e08a; --iyi-zemin:#1d3528; --iyi-cizgi:#2f6547;
+  --uyar:#ffc04a; --uyar-zemin:#3a2e17; --uyar-cizgi:#7a5d24;
+  --kotu:#ff8d84; --kotu-zemin:#3d2321; --kotu-cizgi:#85413b;
+  --s-mavi:#3f9fee; --s-bakir:#e07c38; --s-turkuaz:#1fae97; --s-gri:#7c858d;
+  --s-m1:#356a9c; --s-m2:#4a9ce3; --s-m3:#a3d6ff;                        /* sıralı değerler: tek mavinin tonları */
+  --s-yesil:#4fcb9f; --s-sari:#e3a72f; --s-kirmizi:#e8564e;                /* yalnızca sonuç */
+  --y-mavi:#0b1014; --y-bakir:#0b1014; --y-turkuaz:#0b1014; --y-gri:#0b1014; --y-yesil:#0b1014; --y-sari:#0b1014; --y-kirmizi:#0b1014;   /* dolgunun üstündeki yazı */
+  --kare-dogru:#3b7d6a; --kare-yanlis:#ff6b61;
+  --golge:0 14px 40px rgba(0,0,0,.55);
+  --perde:rgba(0,0,0,.62);
+  --t-yorum:#8d969d; --t-dize:#83d9b4; --t-anahtar:#7cc4f3; --t-sayi:#eca56f; --t-degisken:#a3d6ff; --a-cam:#5cc9d6;
+}
+:root[data-tema="acik"]{
+  color-scheme:light;
+  --zemin:#e9ecef; --yuzey:#ffffff; --yuzey2:#e3e7eb; --yuzey3:#d3d9de; --kuyu:#f4f6f8;
+  --cizgi:#d3d8dd; --cizgi2:#a3abb2; --kart-isik:0 1px 2px rgba(23,27,31,.06);
+  --yazi:#171b1f; --yazi2:#3b434a; --soluk:#59626a;
+  --mavi:#0b5ca3; --mavi-dolgu:#0b63ae; --mavi-dolgu-ust:#084f8c; --mavi-zemin:#dcebf8; --mavi-cizgi:#9fc6e6; --dolgu-yazi:#fff;
+  --iyi:#0a6b40; --iyi-zemin:#dcf1e5; --iyi-cizgi:#98cfb1;
+  --uyar:#7d4e00; --uyar-zemin:#fbeccb; --uyar-cizgi:#dfbd72;
+  --kotu:#b0261e; --kotu-zemin:#fbe3e1; --kotu-cizgi:#e8aaa4;
+  --s-mavi:#1f78c4; --s-bakir:#c9621c; --s-turkuaz:#0c937f; --s-gri:#7f8991;
+  --s-m1:#86b7e2; --s-m2:#3b8bd0; --s-m3:#0c4f8c;
+  --s-yesil:#319b86; --s-sari:#d69a1a; --s-kirmizi:#c93a32;
+  --y-mavi:#fff; --y-bakir:#fff; --y-turkuaz:#fff; --y-gri:#0b1014; --y-yesil:#0b1014; --y-sari:#0b1014; --y-kirmizi:#fff;
+  --kare-dogru:#a9d3c7; --kare-yanlis:#c93a32;
+  --golge:0 14px 40px rgba(23,27,31,.2);
+  --perde:rgba(20,22,24,.5);
+  --t-yorum:#626b72; --t-dize:#0c6e55; --t-anahtar:#0b5ca3; --t-sayi:#9a4710; --t-degisken:#17679e; --a-cam:#0f7285;
+}
+/* grafit bantların üstünde vurgu iki temada da LED mavisi */
+.bant,.ustbar{--mavi-dolgu:var(--led-mavi);--mavi-dolgu-ust:#7cc9ff;--dolgu-yazi:#06192a;--mavi:var(--kasa-mavi);--yazi2:var(--kasa-yazi2);--soluk:var(--kasa-soluk)}

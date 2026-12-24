@@ -67,6 +67,7 @@ const CanliSayfa = (() => {
   }
   function iostat(v) { iostatVar = true; io(v.okuma_bayt, v.yazma_bayt); }
   const HAVUZ_AD = { ONLINE: "Havuz sağlıklı", DEGRADED: "Disk eksik, veri okunuyor", FAULTED: "Havuz çalışmıyor", SUSPENDED: "Havuz durdu" };
+  const YEREL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);      // canli_panel.py yalnız bu adreslerden sunar
   const yaprak = Kasa.yaprak;
   let sonHavuz = null;
   function havuz(p) {
@@ -196,7 +197,7 @@ const CanliSayfa = (() => {
     ui.ust.append(el("div", { class: "bilgi", style: "margin-bottom:16px" }, ikon("bilgi"), el("div", {},
       el("p", { html: `Sunucuya bağlantı yok; <b>gerçek bir oturumun kaydı</b> oynuyor${K[0].zaman ? " (" + kacis(K[0].zaman) + ")" : ""}. Kayıtta bir disk arızalanıyor, geri dönüyor, resilver ve scrub çalışıyor.` }),
       el("p", { style: "margin-top:6px" }, "Canlı izlemek için sanal makine açıkken ", el("code", {}, "py lab/api/canli_panel.py"), " çalıştırın ve ", el("a", { href: "http://127.0.0.1:8020/#canli" }, "127.0.0.1:8020"), " adresini açın."),
-      location.protocol.startsWith("http") ? el("div", { style: "margin-top:10px" }, dugme("Yeniden bağlan", () => { cancelAnimationFrame(oynatma); ciz(kap); }, { simge: "yenile" })) : null)),
+      YEREL ? el("div", { style: "margin-top:10px" }, dugme("Yeniden bağlan", () => { cancelAnimationFrame(oynatma); ciz(kap); }, { simge: "yenile" })) : null)),
     el("section", { class: "kart" }, el("div", { class: "oynatici" }, oynatDugme, kaydir, zaman, el("label", { class: "kucuk" }, "Hız ", hiz)),
       el("div", { class: "isaretler" }, ...olaylar.map((o) => el("button", { type: "button", title: o.k.veri.m, onclick: () => uygula(o.k.t) }, `${sayi(o.k.t, 0)} s · ${o.ad}`)))));
     simge();
@@ -211,7 +212,7 @@ const CanliSayfa = (() => {
   }
 
   function ciz(kap) {
-    if (!location.protocol.startsWith("http")) return yedek(kap);
+    if (!YEREL) return yedek(kap);                   // dosyadan ya da yayındaki siteden açıldıysa panel yoktur
     // canli_panel.py üzerinden sunuluyorsa SSE akışını dene; sunucu yoksa kayda dön
     let acildi = false;
     kaynak = new EventSource("akis");

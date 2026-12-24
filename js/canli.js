@@ -88,9 +88,9 @@ const CanliSayfa = (() => {
     ui.gunluk.prepend(el("div", {}, el("span", { class: "kucuk", style: "margin-right:10px" }, o.t), o.m));
     while (ui.gunluk.children.length > 60) ui.gunluk.lastChild.remove();
   }
-  let baglanti = { bagli: true, mesgul: null, sokulen: null };
+  let baglanti = { bagli: true, mesgul: null, sokulen: [] };
   function durum(d) {
-    baglanti = d;
+    baglanti = { ...d, sokulen: [].concat(d.sokulen || []) };
     $("canli-nokta").classList.toggle("acik", !!d.bagli);
     if (!d.bagli) uyar("TrueNAS'a ulaşılamıyor. Panel yeniden bağlanmayı deniyor; ekrandaki değerler son bilinenler."); else uyar("");
     gosteriGuncelle();
@@ -124,7 +124,7 @@ const CanliSayfa = (() => {
   }
   function gosteriGuncelle() {
     if (!gosteri) return;
-    const G = gosteri, p = sonHavuz, veri = p ? (p.topoloji.data || []) : [], uygun = veri.filter((v) => v.cocuk.length).flatMap(yaprak), eksik = veri.flatMap(yaprak).some((x) => x.durum !== "ONLINE");
+    const G = gosteri, p = sonHavuz, veri = p ? (p.topoloji.data || []) : [], uygun = veri.filter((v) => v.cocuk.length).flatMap(yaprak), eksikler = veri.flatMap(yaprak).filter((x) => x.durum !== "ONLINE").map((x) => x.ad), eksik = eksikler.length, sinir = p?.dayanim ?? 1;
     const tarama = p?.tarama?.state === "SCANNING", hazir = p && baglanti.bagli && !baglanti.mesgul;
     // devreye giren sıcak yedek veri diski sayılmaz; sökülen disk listede "söküldü" diye durur
     const yedekler = new Set((p?.topoloji.spare || []).flatMap(yaprak).map((x) => x.guid));
@@ -136,20 +136,23 @@ const CanliSayfa = (() => {
       G.disk.value = diskler.some((x) => x.ad === v) ? v : adlar[0] || "";
     }
     G.disk.disabled = !(hazir && adlar.length);
-    G.sok.disabled = !(hazir && adlar.length && !eksik && !tarama && p.durum === "ONLINE");
-    G.aciklama.textContent = eksik ? `Aynı anda tek disk sökülür. Başka bir disk için önce ${baglanti.sokulen ? baglanti.sokulen + " diskini" : "eksik diski"} geri takın.` : tarama ? "Tarama bitince istediğiniz diski sökebilirsiniz." : "Listeden bir disk seçin, sunucu çalışırken çıkarılsın.";
-    G.geri.disabled = !(hazir && baglanti.sokulen);
+    G.sok.disabled = !(hazir && adlar.length && eksik < sinir && !tarama && (p.durum === "ONLINE" || p.durum === "DEGRADED"));
+    const adi = eksikler.join(" ve ");
+    G.aciklama.textContent = eksik && eksik >= sinir ? `${adi} sökülü, sınır bu. Bir disk daha giderse veri kaybolur. Önce geri takın.` : tarama ? "Tarama sürüyor. Bitince disk sökebilirsiniz."
+      : eksik ? `${adi} sökülü, veri okunuyor. Bir disk daha sökebilirsiniz.` : sinir > 1 ? `Listeden disk seçin. Bu havuz aynı anda ${sinir} disk kaybına dayanır.` : "Listeden bir disk seçin, sunucu çalışırken çıkarılsın.";
+    G.geri.disabled = !(hazir && baglanti.sokulen.length);
+    G.geri.textContent = baglanti.sokulen.length > 1 ? "Hepsini geri tak" : "Geri tak";
     G.yeni.disabled = !(hazir && eksik);
     G.scrub.disabled = !(hazir && !tarama);
     const AD = { sok: "Disk sökülüyor…", geritak: "Disk takılıyor…", degistir: "Yeni disk hazırlanıyor…", scrub: "Scrub başlatılıyor…" };
-    G.not.textContent = baglanti.mesgul ? AD[baglanti.mesgul] || "" : eksik ? `${baglanti.sokulen || "Bir disk"} eksik. Sıradaki adım: geri takın ya da yeni diskle değiştirin.` : tarama ? "Tarama sürüyor; bitince yeni adıma geçebilirsiniz." : "Havuz sağlam, gösteri 1. adımdan başlayabilir.";
+    G.not.textContent = baglanti.mesgul ? AD[baglanti.mesgul] || "" : eksik ? `${adi} eksik. ${eksik < sinir ? "İkinci bir disk sökebilir, geri takabilir ya da yeni diskle değiştirebilirsiniz." : "Sıradaki adım: geri takın ya da yeni diskle değiştirin."}` : tarama ? "Tarama sürüyor; bitince yeni adıma geçebilirsiniz." : "Havuz sağlam, gösteri 1. adımdan başlayabilir.";
   }
   function canli(kap) {
     iskelet(kap, "canli");
     const G = gosteri = { adlar: "", disk: el("select", { "aria-label": "Sökülecek disk" }), not: el("p", { class: "not", "aria-live": "polite" }), aciklama: el("p") };
     G.sok = dugme("Diski sök", async () => {
       const d = G.disk.value;
-      if (await onayla(`${d} sökülsün mü?`, [`<b>${kacis(d)}</b>, <b>${kacis(sonHavuz.ad)}</b> havuzu çalışırken sanal makineden çıkarılacak. Veri okunmaya devam eder, ama disk geri takılana kadar havuzun koruması azalır.`, "Disk dosyası silinmez; aynı ekrandan geri takabilirsiniz."], "Diski sök", true)) eylem("sok", { disk: d });
+      if (await onayla(`${d} sökülsün mü?`, [`<b>${kacis(d)}</b>, <b>${kacis(sonHavuz.ad)}</b> havuzu çalışırken sanal makineden çıkarılacak. Veri okunmaya devam eder, ama disk geri takılana kadar havuzun koruması azalır.`, ...(sonHavuz.durum === "DEGRADED" ? ["Havuzda zaten sökülü disk var. Bu diskten sonra panel başka disk söktürmez."] : []), "Disk dosyası silinmez; aynı ekrandan geri takabilirsiniz."], "Diski sök", true)) eylem("sok", { disk: d });
     }, { sinif: "tehlike", simge: "sok" });
     G.geri = dugme("Geri tak", () => eylem("geritak"), { sinif: "birincil" });
     G.yeni = dugme("Yeni diskle değiştir", async () => { if (await onayla("Yeni diskle değiştirilsin mi?", ["Boş bir sanal disk oluşturulup takılacak ve eksik diskin yerine geçecek. Eski diskin dosyası silinmez, ama artık havuza ait olmaz."], "Değiştir")) eylem("degistir"); });
